@@ -82,7 +82,8 @@ static int tiles_length4(const uint8_t *in, size_t len)
 
 int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au)
 {
-    size_t pos = 0, first = 0, end = 0;
+    size_t pos = 0, first = 0, second = 0, end = 0;
+    unsigned gaps = 0;
     memset(au, 0, sizeof(*au));
     if (!in || len < 5)
         return -1;
@@ -109,6 +110,10 @@ int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au)
         } else {
             if (!au->out_len)
                 first = pos;
+            else if (pos != end) {
+                ++gaps;
+                second = pos;
+            }
             end = pos + 4u + n;
             au->out_len += 4u + n;
             au->nals++;
@@ -123,10 +128,15 @@ int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au)
     }
     if (pos != len)
         return -1;
-    /* A removed NAL between two kept ones makes the extent larger than
-     * the output. Only expose a view after validating the entire input. */
-    if (au->out_len && end - first == au->out_len)
+    /* Several consecutive discarded NALs count as one gap. Publish
+     * pointers only after the last length prefix has been validated. */
+    if (au->out_len && gaps <= 1) {
         au->view = in + first;
+        if (gaps) {
+            au->tail = in + second;
+            au->tail_len = end - second;
+        }
+    }
     return 0;
 }
 

@@ -10,7 +10,7 @@ static int check_case(unsigned code, unsigned count)
     struct dsp_au a, ref;
     uint8_t data[96], output[96];
     uint8_t *in = data + (code & 3);
-    size_t len = 0, first = 0;
+    size_t len = 0, first = 0, second = 0, split = 0;
     int runs = 0, keeping = 0;
     unsigned i;
     for (i = 0; i < count; ++i, code >>= 3) {
@@ -19,8 +19,10 @@ static int check_case(unsigned code, unsigned count)
         unsigned n = 1 + ((code + i) % 9);
         if (keep && !keeping) {
             ++runs;
-            first = len;
+            if (runs == 1) first = len;
+            if (runs == 2) second = len;
         }
+        if (keeping && !keep && runs == 1) split = len - first;
         keeping = keep;
         memset(in + len, 0, 3);
         in[len + 3] = (uint8_t)n;
@@ -36,14 +38,17 @@ static int check_case(unsigned code, unsigned count)
         a.sps != ref.sps || a.pps != ref.pps ||
         a.sps_len != ref.sps_len || a.pps_len != ref.pps_len)
         return 2;
-    if (a.view != (runs == 1 ? in + first : NULL) ||
-        (a.view && memcmp(a.view, output, a.out_len)))
+    if (a.view != ((runs == 1 || runs == 2) ? in + first : NULL) ||
+        a.tail != (runs == 2 ? in + second : NULL) ||
+        a.tail_len != (runs == 2 ? a.out_len - split : 0) ||
+        (a.view && memcmp(a.view, output, a.out_len - a.tail_len)) ||
+        (a.tail && memcmp(a.tail, output + split, a.tail_len)))
         return 3;
     /* Truncate the final NAL and ensure no partial view escapes. */
-    if (!dsp_au_inspect_length4(in, len - 1, &a) || a.view)
+    if (!dsp_au_inspect_length4(in, len - 1, &a) || a.view || a.tail || a.tail_len)
         return 4;
     in[len] = 0;
-    if (!dsp_au_inspect_length4(in, len + 1, &a) || a.view)
+    if (!dsp_au_inspect_length4(in, len + 1, &a) || a.view || a.tail || a.tail_len)
         return 5;
     return 0;
 }

@@ -38,7 +38,7 @@ typedef int pthread_mutex_t;
 #define cpr_frame_sent(...) ((void)0)
 #define cpr_reader_dropped(...) ((void)0)
 static int ring_full, oom, filtering_error;
-#define dsp_vring_put_parts(...) ring_full
+#define dsp_vring_put_spans(...) ring_full
 #define realloc(p,n) (oom ? NULL : realloc((p),(n)))
 #define dsp_au_filter_length4(...) (filtering_error ? -1 : dsp_au_filter_length4(__VA_ARGS__))
 ''' + extract(v,'#define TIMING_WINDOW_US','/* ---------------- DSP clock') + extract(v,'static void ask_key_frame(', 'void video_frame(') + r'''
@@ -48,8 +48,9 @@ int main(void) {
     const uint8_t bad[] = {2,3,4};
     const uint8_t pframe[] = {0,0,0,2,0x41,0x88};
     const uint8_t idr[] = {0,0,0,2,0x65,0x88};
-    /* Force the copy path even when edge trimming is available. */
-    const uint8_t filtered[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
+    /* Two gaps force the fallback even when two spans are supported. */
+    const uint8_t filtered[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,6,0x21,
+                                0,0,0,1,24,0,0,0,2,0x65,0x88};
     const uint8_t sei[] = {0,0,0,2,6,0x21};
     p->configured=p->reader_alive=1; p->ring=&ring;
     #define FRAME(a) video_frame_submit(p,a,sizeof(a),1)

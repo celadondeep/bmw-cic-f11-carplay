@@ -58,23 +58,33 @@ int dsp_vring_put_tag(dsp_vring_hdr *r, const uint8_t *frame, uint32_t len, int 
 int dsp_vring_put_parts(dsp_vring_hdr *r, const uint8_t *prefix, uint32_t prefix_len,
                         const uint8_t *frame, uint32_t frame_len, int idr, uint64_t pts_us, uint32_t tag)
 {
+    return dsp_vring_put_spans(r, prefix, prefix_len, frame, frame_len, NULL, 0, idr, pts_us, tag);
+}
+
+int dsp_vring_put_spans(dsp_vring_hdr *r, const uint8_t *prefix, uint32_t prefix_len,
+                        const uint8_t *first, uint32_t first_len, const uint8_t *tail, uint32_t tail_len,
+                        int idr, uint64_t pts_us, uint32_t tag)
+{
     dsp_vring_rec h;
     uint32_t total, need, w, rd;
     size_t need_sz;
     uint8_t *data;
     if (!r || !r->reader_pid)
         return 1;                                   /* nobody listening */
-    if ((prefix_len && !prefix) || (frame_len && !frame))
+    if ((prefix_len && !prefix) || (first_len && !first) || (tail_len && !tail))
         return 1;
-    if (prefix_len > r->size || frame_len > r->size - prefix_len)
+    if (!r->size || r->size > DSP_VRING_DATA || prefix_len > r->size ||
+        first_len > r->size - prefix_len || tail_len > r->size - prefix_len - first_len)
         return 1;
-    total = prefix_len + frame_len;
+    total = prefix_len + first_len + tail_len;
     need_sz = (sizeof(h) + (size_t)total + 3u) & ~(size_t)3u;
     if (need_sz > r->size / 2)
         return 1;
     need = (uint32_t)need_sz;
     w = r->wpos;
     rd = r->rpos;
+    if (w >= r->size || rd >= r->size)
+        return 1;
     data = (uint8_t *)(r + 1);
     if (w >= rd) {
         if (need + (rd == 0 ? 4u : 0u) <= r->size - w)
@@ -97,10 +107,13 @@ int dsp_vring_put_parts(dsp_vring_hdr *r, const uint8_t *prefix, uint32_t prefix
     memcpy(data + w, &h, sizeof(h));
     if (prefix_len)
         memcpy(data + w + sizeof(h), prefix, prefix_len);
-    if (frame_len)
-        memcpy(data + w + sizeof(h) + prefix_len, frame, frame_len);
+    if (first_len)
+        memcpy(data + w + sizeof(h) + prefix_len, first, first_len);
+    if (tail_len)
+        memcpy(data + w + sizeof(h) + prefix_len + first_len, tail, tail_len);
+    /* Placement above guarantees w + need <= size, including after wrap. */
     BARRIER();
-    r->wpos = (w + need) % r->size;
+    r->wpos = w + need == r->size ? 0 : w + need;
     return 0;
 }
 

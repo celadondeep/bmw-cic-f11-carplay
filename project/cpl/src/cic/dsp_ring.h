@@ -60,6 +60,12 @@ int dsp_vring_put_tag(dsp_vring_hdr *r, const uint8_t *frame, uint32_t len, int 
 int dsp_vring_put_parts(dsp_vring_hdr *r, const uint8_t *prefix, uint32_t prefix_len,
                         const uint8_t *frame, uint32_t frame_len, int idr, uint64_t pts_us, uint32_t tag);
 
+/* Optional bootstrap prefix and two payload spans in one record. All
+ * source bytes are copied before publishing wpos. No ring layout change. */
+int dsp_vring_put_spans(dsp_vring_hdr *r, const uint8_t *prefix, uint32_t prefix_len,
+                        const uint8_t *first, uint32_t first_len, const uint8_t *tail, uint32_t tail_len,
+                        int idr, uint64_t pts_us, uint32_t tag);
+
 /* Stores an avcC record in the header: cfg, cfg_len, then cfg_gen++ (the
  * reader re-sends its stream header when cfg_gen changes). -1 if too long. */
 int dsp_vring_set_config(dsp_vring_hdr *r, const uint8_t *avcc, uint32_t len);

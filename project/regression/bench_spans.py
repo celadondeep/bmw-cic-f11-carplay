@@ -48,7 +48,12 @@ static double run(int mode)
             view=tmp;
         }
         /* Include the final copy that both implementations make into the ring. */
+#ifdef SPLIT
+        memcpy(dst,view,au.out_len-au.tail_len);
+        if(au.tail_len) memcpy(dst+au.out_len-au.tail_len,au.tail,au.tail_len);
+#else
         memcpy(dst,view,au.out_len);
+#endif
         sink=dst[i & 16383u];
     }
     QueryPerformanceCounter(&b);
@@ -62,26 +67,29 @@ int main(void) {
 """
 with tempfile.TemporaryDirectory() as d:
     work = Path(d)
-    for name in ("main", "rapid"):
+    versions = {"main": base, "rapid1": "31f476972740962b2e32190a09038c5f84c6719a", "rapid": None}
+    for name, revision in versions.items():
         path = work / name
         path.mkdir()
         (path/"bench.c").write_text(bench)
         for fname in ("dsp_h264.c","dsp_h264.h"):
             f = src / fname
-            buf = (sp.check_output(["git","show",base+":"+f.as_posix()],cwd=root)
-                   if name=="main" else (root/f).read_bytes())
+            buf = (sp.check_output(["git","show",revision+":"+f.as_posix()],cwd=root)
+                   if revision else (root/f).read_bytes())
             (path/fname).write_bytes(buf)
-        opts = ["/DBASELINE"] if name=="main" else []
+        opts = {"main": ["/DBASELINE"], "rapid1": [], "rapid": ["/DSPLIT"]}[name]
         sp.run(["cl","/nologo","/O2","/std:c11",*opts,"bench.c","dsp_h264.c"],cwd=path,
                check=True,stdout=sp.DEVNULL)
-    runs = {"main":[], "rapid":[]}
-    for i in range(11):
-        for name in (("rapid","main") if i%2 else ("main","rapid")):
+    runs = {name: [] for name in versions}
+    order = list(versions)
+    for i in range(15):
+        order = order[1:] + order[:1]
+        for name in order:
             row = list(map(float,sp.check_output([work/name/"bench.exe"]).split()))
             assert len(row)==3 and min(row)>0
             runs[name].append(row)
-    print("MSVC /O2 x64, median of 11 runs, synthetic 16 KiB IDR payload.")
+    print("MSVC /O2 x64, median of 15 runs, synthetic 16 KiB IDR payload.")
     print("Includes final memory copy. No hardware I/O or decoding.")
-    print("layout                 main ns    rapid ns")
+    print("layout                 main ns   rapid1 ns   rapid ns")
     for j,case in enumerate(("IDR", "SPS+PPS+IDR", "SEI+SPS+PPS+IDR")):
         print(f"{case:20}", *(f"{statistics.median(r[j] for r in rows):10.2f}" for rows in runs.values()))

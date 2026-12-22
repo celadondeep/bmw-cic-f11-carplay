@@ -19,11 +19,11 @@ The rapid branch defaults to the 25 fps cap in the command above. To create the 
 
     python3 menu.py /output/upstream.zip /output/build/cic_cpl-2026.12.16.zip /output/rapid-30.zip 30
 
-To benchmark the parser and memory copies on x64, run the following in a Windows MSVC developer shell with the baseline Git commit available.
+To benchmark the parser and memory copies on x64, run the following in a Windows MSVC developer shell with the main and first rapid commits available.
 
     python regression/bench_spans.py
 
-To repeat the SH-4 logic tests, place the toolchain project tree including tools/ and test/ at /toolsrc. Use the same environment with qemu-sh4 and the SH glibc runtime. From the writable source root run the following command and check logs in /output. The regression sources are snapshots for this revision. Update them when changing the functions under test.
+To repeat the SH-4 logic tests, place the toolchain project tree including tools/ and test/ at /toolsrc. Use the same environment with qemu-sh4 and the SH glibc runtime. From the writable source root run the following command and check logs in /output. The video harness checks its embedded source against the production code. Update the snapshots when editing those functions. The script runs the video, span and ring tests at both optimization levels. The ring test links the production writer to in-memory test buffers.
 
     sh regression/run.sh
 

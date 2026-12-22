@@ -12,7 +12,8 @@ typedef struct { uint32_t wpos,rpos,size,frames_in,frames_drop,pad[4]; } dsp_vri
 #define pthread_mutex_lock(x) ((void)0)
 #define pthread_mutex_unlock(x) ((void)0)
 #define CPR_SEI_LEN 45
-#define CP_LOG_ON(x) 0
+static int timing_on;
+#define CP_LOG_ON(x) timing_on
 #define LOGI(...) ((void)0)
 #define LOGW(...) ((void)0)
 #define LOGE(...) ((void)0)
@@ -26,7 +27,10 @@ typedef struct { uint32_t wpos,rpos,size,frames_in,frames_drop,pad[4]; } dsp_vri
 static int ring_full, oom, filtering_error;
 static const uint8_t *submitted;
 static size_t submitted_len;
-#define dsp_vring_put_parts(r,pre,npre,src,n,...) (submitted=(src), submitted_len=(n), ring_full)
+static const uint8_t *last_tail;
+static size_t last_tail_len;
+#define dsp_vring_put_spans(r,pre,npre,src,n,tail,nt,...) \
+    (submitted=(src), submitted_len=(n), last_tail=(tail), last_tail_len=(nt), ring_full)
 #define realloc(p,n) (oom ? NULL : realloc((p),(n)))
 #define dsp_au_filter_length4(...) (filtering_error ? -1 : dsp_au_filter_length4(__VA_ARGS__))
 #define TIMING_WINDOW_US 5000000u    /* one timing line every 5 s */
@@ -78,6 +82,7 @@ struct video {
     struct {
         uint64_t start_us;
         unsigned frames, written, dropped;
+        unsigned trimmed, split, copied;
         unsigned long long conv_sum, put_sum;
         unsigned conv_max, put_max;
         uint32_t backlog_max;      /* bytes in the ring not yet read by cicaalive, before a put */
@@ -116,11 +121,13 @@ static void timing_log(struct video *v, uint64_t now)
     unsigned n = v->t.frames ? v->t.frames : 1;
     LOGI(TAG, "timing ring %.1f s: %u frames, %u to the ring, %u dropped | AU->ring format "
               "%.2f/%.2f ms, ring put %.2f/%.2f ms (avg/max) | ring backlog max "
-              "%u KB | cicaalive's IDR requests so far %lu, phone's repeated avcC %lu",
+              "%u KB | cicaalive's IDR requests so far %lu, phone's repeated avcC %lu"
+              " | written trimmed %u split %u copied %u",
          (double)(now - v->t.start_us) / 1e6, v->t.frames, v->t.written, v->t.dropped,
          (double)v->t.conv_sum / n / 1000.0, v->t.conv_max / 1000.0,
          (double)v->t.put_sum / n / 1000.0, v->t.put_max / 1000.0,
-         (unsigned)(v->t.backlog_max / 1024), v->idr_asks, v->same_cfg);
+         (unsigned)(v->t.backlog_max / 1024), v->idr_asks, v->same_cfg,
+         v->t.trimmed, v->t.split, v->t.copied);
     memset(&v->t, 0, sizeof(v->t));
     v->t.start_us = now;
 }
@@ -176,8 +183,8 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     v->t.frames++;
     if (length4 && dsp_au_inspect_length4(data, len, &au) == 0) {
         if (au.view) {
-            /* The ring copies this span synchronously, including when
-             * parameter sets or reserved NALs were trimmed at the edges. */
+            /* The ring consumes both spans synchronously. src_len is
+             * the combined payload length used for statistics and PTS. */
             src = au.view;
             src_len = au.out_len;
         } else if (au.out_len > 0) {
@@ -287,7 +294,8 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     rec_len = sei_len + src_len;
     put_us = mark = dsp_now_us();       /* the record's PTS */
     if (!v->reader_alive ||
-        dsp_vring_put_parts(v->ring, sei_len ? sei : NULL, (uint32_t)sei_len, src, (uint32_t)src_len,
+        dsp_vring_put_spans(v->ring, sei_len ? sei : NULL, (uint32_t)sei_len,
+                            src, (uint32_t)(src_len - au.tail_len), au.tail, (uint32_t)au.tail_len,
                             au.idr, mark, cpr_frame_tag(sei_len ? sei_session : 0))) {
         v->ring->frames_drop++;
         v->dropped++;
@@ -304,6 +312,12 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     }
     if (timing) {
         d = us_since(&mark);
+        if (au.tail_len)
+            v->t.split++;
+        else if (!au.view)
+            v->t.copied++;
+        else if (src_len != len)
+            v->t.trimmed++;
         v->t.put_sum += d;
         if (d > v->t.put_max)
             v->t.put_max = d;
@@ -332,15 +346,15 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
              v->written, v->dropped, (unsigned)v->max_frame, (unsigned)v->max_nal);
 }
 
-
 int main(void) {
     dsp_vring_hdr ring = {0};
     struct video obj = {0}, *p = &obj;
     const uint8_t bad[] = {2,3,4};
     const uint8_t pframe[] = {0,0,0,2,0x41,0x88};
     const uint8_t idr[] = {0,0,0,2,0x65,0x88};
-    /* Force the copy path even when edge trimming is available. */
-    const uint8_t filtered[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
+    /* Two gaps force the fallback even when two spans are supported. */
+    const uint8_t filtered[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,6,0x21,
+                                0,0,0,1,24,0,0,0,2,0x65,0x88};
     const uint8_t sei[] = {0,0,0,2,6,0x21};
     p->configured=p->reader_alive=1; p->ring=&ring;
     #define FRAME(a) video_frame_submit(p,a,sizeof(a),1)
@@ -374,15 +388,25 @@ int main(void) {
     /* Edge trimming must bypass allocation. Keep the ring's normal failure path. */
     free(p->buf); p->buf=NULL; p->cap=0; oom=1;
     const uint8_t edges[] = {0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88,0,0,0,1,24};
+    timing_on=1;
     FRAME(edges);
     CHECK(p->written==8 && !p->buf && submitted==edges+6 && submitted_len==sizeof idr);
     CHECK(p->nsps==2 && !memcmp(p->sps,edges+4,2));
     ring_full=1; FRAME(edges);
     CHECK(p->written==8 && p->need_idr && p->self_idr && ring.frames_drop==3);
-    ring_full=0; oom=0; FRAME(filtered);
-    CHECK(p->written==9 && submitted==p->buf && submitted_len==sizeof sei+sizeof idr);
-    CHECK(submitted_len==sizeof sei+sizeof idr && !memcmp(submitted,sei,sizeof sei) &&
-          !memcmp(submitted+sizeof sei,idr,sizeof idr));
+    const uint8_t split[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
+    ring_full=0; FRAME(split);
+    CHECK(p->written==9 && !p->buf && !p->need_idr);
+    CHECK(submitted==split && submitted_len==sizeof sei && last_tail==split+12 && last_tail_len==sizeof idr);
+    oom=0; FRAME(filtered);
+    CHECK(p->written==10 && submitted==p->buf && !last_tail && !last_tail_len);
+    CHECK(submitted_len==2*sizeof sei+sizeof idr && !memcmp(submitted,sei,sizeof sei) &&
+          !memcmp(submitted+sizeof sei,sei,sizeof sei) && !memcmp(submitted+2*sizeof sei,idr,sizeof idr));
+    CHECK(p->t.trimmed==1 && p->t.split==1 && p->t.copied==1);
+    FRAME(idr);
+    CHECK(p->written==11 && p->t.trimmed==1 && p->t.split==1 && p->t.copied==1);
+    timing_tick(p, p->t.start_us + TIMING_WINDOW_US);
+    CHECK(!p->t.trimmed && !p->t.split && !p->t.copied);
     free(p->buf);
     printf("Video: %d/%d passed\n",count-errors,count); return errors!=0;
 }

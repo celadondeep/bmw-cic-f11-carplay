@@ -92,6 +92,7 @@ struct video {
     struct {
         uint64_t start_us;
         unsigned frames, written, dropped;
+        unsigned trimmed, split, copied;
         unsigned long long conv_sum, put_sum;
         unsigned conv_max, put_max;
         uint32_t backlog_max;      /* bytes in the ring not yet read by cicaalive, before a put */
@@ -407,11 +408,13 @@ static void timing_log(struct video *v, uint64_t now)
     unsigned n = v->t.frames ? v->t.frames : 1;
     LOGI(TAG, "timing ring %.1f s: %u frames, %u to the ring, %u dropped | AU->ring format "
               "%.2f/%.2f ms, ring put %.2f/%.2f ms (avg/max) | ring backlog max "
-              "%u KB | cicaalive's IDR requests so far %lu, phone's repeated avcC %lu",
+              "%u KB | cicaalive's IDR requests so far %lu, phone's repeated avcC %lu"
+              " | written trimmed %u split %u copied %u",
          (double)(now - v->t.start_us) / 1e6, v->t.frames, v->t.written, v->t.dropped,
          (double)v->t.conv_sum / n / 1000.0, v->t.conv_max / 1000.0,
          (double)v->t.put_sum / n / 1000.0, v->t.put_max / 1000.0,
-         (unsigned)(v->t.backlog_max / 1024), v->idr_asks, v->same_cfg);
+         (unsigned)(v->t.backlog_max / 1024), v->idr_asks, v->same_cfg,
+         v->t.trimmed, v->t.split, v->t.copied);
     memset(&v->t, 0, sizeof(v->t));
     v->t.start_us = now;
 }
@@ -467,8 +470,8 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     v->t.frames++;
     if (length4 && dsp_au_inspect_length4(data, len, &au) == 0) {
         if (au.view) {
-            /* The ring copies this span synchronously, including when
-             * parameter sets or reserved NALs were trimmed at the edges. */
+            /* The ring consumes both spans synchronously. src_len is
+             * the combined payload length used for statistics and PTS. */
             src = au.view;
             src_len = au.out_len;
         } else if (au.out_len > 0) {
@@ -578,7 +581,8 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     rec_len = sei_len + src_len;
     put_us = mark = dsp_now_us();       /* the record's PTS */
     if (!v->reader_alive ||
-        dsp_vring_put_parts(v->ring, sei_len ? sei : NULL, (uint32_t)sei_len, src, (uint32_t)src_len,
+        dsp_vring_put_spans(v->ring, sei_len ? sei : NULL, (uint32_t)sei_len,
+                            src, (uint32_t)(src_len - au.tail_len), au.tail, (uint32_t)au.tail_len,
                             au.idr, mark, cpr_frame_tag(sei_len ? sei_session : 0))) {
         v->ring->frames_drop++;
         v->dropped++;
@@ -595,6 +599,12 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     }
     if (timing) {
         d = us_since(&mark);
+        if (au.tail_len)
+            v->t.split++;
+        else if (!au.view)
+            v->t.copied++;
+        else if (src_len != len)
+            v->t.trimmed++;
         v->t.put_sum += d;
         if (d > v->t.put_max)
             v->t.put_max = d;

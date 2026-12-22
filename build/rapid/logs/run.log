@@ -10,7 +10,7 @@ playfair 5
 cicplay 3
 cicplay 2
 cicplay 3
-  libcicplay.so   2046112 bytes
+  libcicplay.so   2046504 bytes
   CPPlugin.so       17664 bytes
   auxsrc            12544 bytes
   cicaalive         50328 bytes
@@ -39,7 +39,7 @@ cicplay 3
   CPL/h264blob_2362340.bin       1085748
   CPL/h264blob_2363004.bin       1085748
   CPL/install.sh                   13679
-  CPL/libcicplay.so              2046112
+  CPL/libcicplay.so              2046504
   CPLSET/autostart.off                 2
   CPLSET/buttons.txt                3490
   CPLSET/drive.txt                     2

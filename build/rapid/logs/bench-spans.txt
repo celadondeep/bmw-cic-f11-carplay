@@ -1,0 +1,6 @@
+MSVC /O2 x64, median of 11 runs, synthetic 16 KiB IDR payload.
+Includes final memory copy. No hardware I/O or decoding.
+layout                 main ns    rapid ns
+IDR                       98.51      97.63
+SPS+PPS+IDR              210.90      99.12
+SEI+SPS+PPS+IDR          217.87     222.65

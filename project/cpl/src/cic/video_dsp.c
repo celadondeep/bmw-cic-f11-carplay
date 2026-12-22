@@ -466,9 +466,11 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     }
     v->t.frames++;
     if (length4 && dsp_au_inspect_length4(data, len, &au) == 0) {
-        if (au.passthrough) {
-            src = data;
-            src_len = len;
+        if (au.view) {
+            /* The ring copies this span synchronously, including when
+             * parameter sets or reserved NALs were trimmed at the edges. */
+            src = au.view;
+            src_len = au.out_len;
         } else if (au.out_len > 0) {
             if (ensure_buf(v, au.out_len) != 0) {
                 video_input_dropped(v);

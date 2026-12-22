@@ -12,7 +12,7 @@
 struct dsp_au {
     size_t out_len;            /* bytes of kept length4 NALs (written to out, or inspected) */
     int vcl, idr;              /* a slice / an IDR slice (NAL type 5) is in the AU */
-    int passthrough;           /* length4 input can go to the ring verbatim (no SPS/PPS/reserved NALs) */
+    const uint8_t *view;       /* borrowed contiguous length4 output, valid during this submission */
     unsigned nals, dropped;    /* NAL units kept / dropped (reserved types 0, 24..31) */
     uint32_t max_nal;          /* largest kept NAL payload length (bytes, excluding 4-byte prefix) */
     const uint8_t *sps, *pps;  /* first in-band SPS / PPS (not copied to out), or NULL */
@@ -31,12 +31,13 @@ int dsp_au_to_length4(const uint8_t *in, size_t len, uint8_t *out, size_t cap, s
 
 /* Inspects one 4-byte big-endian length-prefixed access unit in O(nals) without
  * copying or scanning payload bytes. Checks exact tiling and forbidden_zero_bit,
- * classifies VCL/IDR/SPS/PPS/reserved NALs, and sets au->passthrough = 1 when
- * every NAL is kept verbatim (so the caller can write `in` straight to the ring).
+ * classifies VCL/IDR/SPS/PPS/reserved NALs. If the kept NALs form one
+ * nonempty span, view points to its first prefix in the input. Otherwise
+ * view is NULL. Never retain the pointer beyond the input lifetime.
  * Returns 0 if valid length4, or -1 if malformed or does not tile. */
 int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au);
 
-/* Slow path for length4 AUs where dsp_au_inspect_length4 reported passthrough == 0
+/* Slow path for length4 AUs where dsp_au_inspect_length4 reported a NULL view
  * (in-band SPS/PPS or reserved NAL types 0/24..31): copies only kept NALs into
  * out (cap >= au->out_len) with their 4-byte BE length prefixes. Returns 0 or -1. */
 int dsp_au_filter_length4(const uint8_t *in, size_t len, uint8_t *out, size_t cap, struct dsp_au *au);

@@ -24,7 +24,9 @@ typedef struct { uint32_t wpos,rpos,size,frames_in,frames_drop,pad[4]; } dsp_vri
 #define cpr_frame_sent(...) ((void)0)
 #define cpr_reader_dropped(...) ((void)0)
 static int ring_full, oom, filtering_error;
-#define dsp_vring_put_parts(...) ring_full
+static const uint8_t *submitted;
+static size_t submitted_len;
+#define dsp_vring_put_parts(r,pre,npre,src,n,...) (submitted=(src), submitted_len=(n), ring_full)
 #define realloc(p,n) (oom ? NULL : realloc((p),(n)))
 #define dsp_au_filter_length4(...) (filtering_error ? -1 : dsp_au_filter_length4(__VA_ARGS__))
 #define TIMING_WINDOW_US 5000000u    /* one timing line every 5 s */
@@ -173,9 +175,11 @@ static void video_frame_submit(struct video *v, const uint8_t *data, size_t len,
     }
     v->t.frames++;
     if (length4 && dsp_au_inspect_length4(data, len, &au) == 0) {
-        if (au.passthrough) {
-            src = data;
-            src_len = len;
+        if (au.view) {
+            /* The ring copies this span synchronously, including when
+             * parameter sets or reserved NALs were trimmed at the edges. */
+            src = au.view;
+            src_len = au.out_len;
         } else if (au.out_len > 0) {
             if (ensure_buf(v, au.out_len) != 0) {
                 video_input_dropped(v);
@@ -335,7 +339,8 @@ int main(void) {
     const uint8_t bad[] = {2,3,4};
     const uint8_t pframe[] = {0,0,0,2,0x41,0x88};
     const uint8_t idr[] = {0,0,0,2,0x65,0x88};
-    const uint8_t filtered[] = {0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
+    /* Force the copy path even when edge trimming is available. */
+    const uint8_t filtered[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
     const uint8_t sei[] = {0,0,0,2,6,0x21};
     p->configured=p->reader_alive=1; p->ring=&ring;
     #define FRAME(a) video_frame_submit(p,a,sizeof(a),1)
@@ -366,6 +371,18 @@ int main(void) {
     CHECK(p->written==6 && p->self_idr && p->need_idr && ring.frames_drop==2);
     ring_full=0; FRAME(idr);
     CHECK(!p->need_idr && !p->self_idr && p->written==7);
+    /* Edge trimming must bypass allocation. Keep the ring's normal failure path. */
+    free(p->buf); p->buf=NULL; p->cap=0; oom=1;
+    const uint8_t edges[] = {0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88,0,0,0,1,24};
+    FRAME(edges);
+    CHECK(p->written==8 && !p->buf && submitted==edges+6 && submitted_len==sizeof idr);
+    CHECK(p->nsps==2 && !memcmp(p->sps,edges+4,2));
+    ring_full=1; FRAME(edges);
+    CHECK(p->written==8 && p->need_idr && p->self_idr && ring.frames_drop==3);
+    ring_full=0; oom=0; FRAME(filtered);
+    CHECK(p->written==9 && submitted==p->buf && submitted_len==sizeof sei+sizeof idr);
+    CHECK(submitted_len==sizeof sei+sizeof idr && !memcmp(submitted,sei,sizeof sei) &&
+          !memcmp(submitted+sizeof sei,idr,sizeof idr));
     free(p->buf);
     printf("Video: %d/%d passed\n",count-errors,count); return errors!=0;
 }

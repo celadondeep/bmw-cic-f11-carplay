@@ -48,7 +48,8 @@ int main(void) {
     const uint8_t bad[] = {2,3,4};
     const uint8_t pframe[] = {0,0,0,2,0x41,0x88};
     const uint8_t idr[] = {0,0,0,2,0x65,0x88};
-    const uint8_t filtered[] = {0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
+    /* Force the copy path even when edge trimming is available. */
+    const uint8_t filtered[] = {0,0,0,2,6,0x21,0,0,0,2,0x67,0x33,0,0,0,2,0x65,0x88};
     const uint8_t sei[] = {0,0,0,2,6,0x21};
     p->configured=p->reader_alive=1; p->ring=&ring;
     #define FRAME(a) video_frame_submit(p,a,sizeof(a),1)

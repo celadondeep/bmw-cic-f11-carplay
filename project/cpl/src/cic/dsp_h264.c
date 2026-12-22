@@ -82,7 +82,7 @@ static int tiles_length4(const uint8_t *in, size_t len)
 
 int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au)
 {
-    size_t pos = 0;
+    size_t pos = 0, first = 0, end = 0;
     memset(au, 0, sizeof(*au));
     if (!in || len < 5)
         return -1;
@@ -107,6 +107,9 @@ int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au)
         } else if (type == 0 || type > 23) {
             au->dropped++;
         } else {
+            if (!au->out_len)
+                first = pos;
+            end = pos + 4u + n;
             au->out_len += 4u + n;
             au->nals++;
             if (n > au->max_nal)
@@ -120,7 +123,10 @@ int dsp_au_inspect_length4(const uint8_t *in, size_t len, struct dsp_au *au)
     }
     if (pos != len)
         return -1;
-    au->passthrough = (au->out_len == len && au->dropped == 0 && !au->sps && !au->pps);
+    /* A removed NAL between two kept ones makes the extent larger than
+     * the output. Only expose a view after validating the entire input. */
+    if (au->out_len && end - first == au->out_len)
+        au->view = in + first;
     return 0;
 }
 

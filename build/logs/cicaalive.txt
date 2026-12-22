@@ -1,0 +1,189 @@
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Renesas / SuperH SH
+  Version:                           0x1
+  Entry point address:               0x8044154
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          49728 (bytes into file)
+  Flags:                             0x9, sh4
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         5
+  Size of section headers:           40 (bytes)
+  Number of section headers:         15
+  Section header string table index: 14
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  PHDR           0x000034 0x08040034 0x08040034 0x000a0 0x000a0 R   0x4
+  INTERP         0x0000d4 0x080400d4 0x080400d4 0x00014 0x00014 R   0x1
+      [Requesting program interpreter: /usr/lib/ldqnx.so.2]
+  LOAD           0x000000 0x08040000 0x08040000 0x0be44 0x0be44 R E 0x1000
+  LOAD           0x00be48 0x0804ce48 0x0804ce48 0x00374 0x561a8 RW  0x1000
+  DYNAMIC        0x00c010 0x0804d010 0x0804d010 0x000a0 0x000a0 RW  0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .hash .dynsym .dynstr .rela.plt .plt .text .rodata 
+   03     .data .dynamic .got .bss 
+   04     .dynamic 
+
+Dynamic section at offset 0xc010 contains 15 entries:
+  Tag        Type                         Name/Value
+ 0x00000001 (NEEDED)                     Shared library: [libdspipc.so]
+ 0x00000001 (NEEDED)                     Shared library: [libc.so.2]
+ 0x00000004 (HASH)                       0x80400e8
+ 0x00000005 (STRTAB)                     0x8040698
+ 0x00000006 (SYMTAB)                     0x8040288
+ 0x0000000a (STRSZ)                      806 (bytes)
+ 0x0000000b (SYMENT)                     16 (bytes)
+ 0x00000015 (DEBUG)                      0x0
+ 0x00000003 (PLTGOT)                     0x804d0b0
+ 0x00000002 (PLTRELSZ)                   756 (bytes)
+ 0x00000014 (PLTREL)                     RELA
+ 0x00000017 (JMPREL)                     0x80409c0
+ 0x00000018 (BIND_NOW)                   
+ 0x6ffffffb (FLAGS_1)                    Flags: NOW
+ 0x00000000 (NULL)                       0x0
+
+Relocation section '.rela.plt' at offset 0x9c0 contains 63 entries:
+ Offset     Info    Type                Sym. Value  Symbol's Name + Addend
+0804d0bc  000001a4 R_SH_JMP_SLOT          08040cd0   clock_gettime + 0
+0804d0c0  000002a4 R_SH_JMP_SLOT          08040cec   strcpy + 0
+0804d0c4  000003a4 R_SH_JMP_SLOT          08040d08   dspipc_senddata + 0
+0804d0c8  000004a4 R_SH_JMP_SLOT          08040d24   pthread_attr_destroy + 0
+0804d0cc  000005a4 R_SH_JMP_SLOT          08040d40   pthread_create + 0
+0804d0d0  000006a4 R_SH_JMP_SLOT          08040d5c   geteuid + 0
+0804d0d4  000007a4 R_SH_JMP_SLOT          08040d78   pthread_attr_init + 0
+0804d0d8  000008a4 R_SH_JMP_SLOT          08040d94   dspipc_openstreamchannel_prio + 0
+0804d0dc  000009a4 R_SH_JMP_SLOT          08040db0   snprintf + 0
+0804d0e0  00000aa4 R_SH_JMP_SLOT          08040dcc   munmap + 0
+0804d0e4  00000ba4 R_SH_JMP_SLOT          08040de8   shm_open + 0
+0804d0e8  00000ca4 R_SH_JMP_SLOT          08040e04   dspipc_free + 0
+0804d0ec  00000da4 R_SH_JMP_SLOT          08040e20   usleep + 0
+0804d0f0  00000ea4 R_SH_JMP_SLOT          08040e3c   getpid + 0
+0804d0f4  00000fa4 R_SH_JMP_SLOT          08040e58   dspipc_drain + 0
+0804d0f8  000010a4 R_SH_JMP_SLOT          08040e74   memcpy + 0
+0804d0fc  000011a4 R_SH_JMP_SLOT          08040e90   pthread_equal + 0
+0804d100  000012a4 R_SH_JMP_SLOT          08040eac   vsnprintf + 0
+0804d104  000013a4 R_SH_JMP_SLOT          08040ec8   strtoul + 0
+0804d108  000014a4 R_SH_JMP_SLOT          08040ee4   dspipc_closechannel + 0
+0804d10c  000015a4 R_SH_JMP_SLOT          08040f00   ftruncate + 0
+0804d110  000016a4 R_SH_JMP_SLOT          08040f1c   mmap + 0
+0804d114  000017a4 R_SH_JMP_SLOT          08040f38   dspipc_create + 0
+0804d118  000018a4 R_SH_JMP_SLOT          08040f54   strtol + 0
+0804d11c  000019a4 R_SH_JMP_SLOT          08040f70   pthread_getschedparam + 0
+0804d120  00001aa4 R_SH_JMP_SLOT          08040f8c   nanosleep + 0
+0804d124  00001ba4 R_SH_JMP_SLOT          08040fa8   write + 0
+0804d128  00001ca4 R_SH_JMP_SLOT          08040fc4   pthread_cond_broadcast + 0
+0804d12c  00001da4 R_SH_JMP_SLOT          08040fe0   pthread_attr_setinheritsched + 0
+0804d130  00001ea4 R_SH_JMP_SLOT          08040ffc   pthread_setschedparam + 0
+0804d134  00001fa4 R_SH_JMP_SLOT          08041018   __get_errno_ptr + 0
+0804d138  000020a4 R_SH_JMP_SLOT          08041034   strstr + 0
+0804d13c  000021a4 R_SH_JMP_SLOT          08041050   signal + 0
+0804d140  000022a4 R_SH_JMP_SLOT          0804106c   strncmp + 0
+0804d144  000023a4 R_SH_JMP_SLOT          08041088   mmap_device_memory + 0
+0804d148  000024a4 R_SH_JMP_SLOT          080410a4   sscanf + 0
+0804d14c  000025a4 R_SH_JMP_SLOT          080410c0   sigaction + 0
+0804d150  000026a4 R_SH_JMP_SLOT          080410dc   _init_libc + 0
+0804d154  000027a4 R_SH_JMP_SLOT          080410f8   fopen + 0
+0804d158  000028a4 R_SH_JMP_SLOT          08041114   memset + 0
+0804d15c  00002aa4 R_SH_JMP_SLOT          08041130   dspipc_destroy + 0
+0804d160  00002ba4 R_SH_JMP_SLOT          0804114c   fclose + 0
+0804d164  00002ca4 R_SH_JMP_SLOT          08041168   getppid + 0
+0804d168  00002da4 R_SH_JMP_SLOT          08041184   strcmp + 0
+0804d16c  00002ea4 R_SH_JMP_SLOT          080411a0   pthread_mutex_unlock + 0
+0804d170  00002fa4 R_SH_JMP_SLOT          080411bc   dspipc_alloc + 0
+0804d174  000030a4 R_SH_JMP_SLOT          080411d8   atexit + 0
+0804d178  000031a4 R_SH_JMP_SLOT          080411f4   strcspn + 0
+0804d17c  000032a4 R_SH_JMP_SLOT          08041210   pthread_self + 0
+0804d180  000033a4 R_SH_JMP_SLOT          0804122c   access + 0
+0804d184  000034a4 R_SH_JMP_SLOT          08041248   pthread_mutex_lock + 0
+0804d188  000035a4 R_SH_JMP_SLOT          08041264   exit + 0
+0804d18c  000036a4 R_SH_JMP_SLOT          08041280   ClockId + 0
+0804d190  000037a4 R_SH_JMP_SLOT          0804129c   dspipc_sendmessage + 0
+0804d194  000038a4 R_SH_JMP_SLOT          080412b8   fileno + 0
+0804d198  000039a4 R_SH_JMP_SLOT          080412d4   pthread_attr_setschedpolicy + 0
+0804d19c  00003aa4 R_SH_JMP_SLOT          080412f0   _exit + 0
+0804d1a0  00003ba4 R_SH_JMP_SLOT          0804130c   strlen + 0
+0804d1a4  00003ca4 R_SH_JMP_SLOT          08041328   strchr + 0
+0804d1a8  00003da4 R_SH_JMP_SLOT          08041344   pthread_attr_setschedparam + 0
+0804d1ac  00003ea4 R_SH_JMP_SLOT          08041360   dspipc_opencommandchannel_prio + 0
+0804d1b0  00003fa4 R_SH_JMP_SLOT          0804137c   pthread_cond_timedwait + 0
+0804d1b4  000040a4 R_SH_JMP_SLOT          08041398   close + 0
+
+Symbol table '.dynsym' contains 65 entries:
+   Num:    Value  Size Type    Bind   Vis      Ndx Name
+     0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 08040cd0     0 FUNC    GLOBAL DEFAULT  UND clock_gettime
+     2: 08040cec     0 FUNC    GLOBAL DEFAULT  UND strcpy
+     3: 08040d08     0 FUNC    GLOBAL DEFAULT  UND dspipc_senddata
+     4: 08040d24     0 FUNC    GLOBAL DEFAULT  UND pthread_attr_destroy
+     5: 08040d40     0 FUNC    GLOBAL DEFAULT  UND pthread_create
+     6: 08040d5c     0 FUNC    GLOBAL DEFAULT  UND geteuid
+     7: 08040d78     0 FUNC    GLOBAL DEFAULT  UND pthread_attr_init
+     8: 08040d94     0 FUNC    GLOBAL DEFAULT  UND dspipc_openstreamchannel_prio
+     9: 08040db0     0 FUNC    GLOBAL DEFAULT  UND snprintf
+    10: 08040dcc     0 FUNC    GLOBAL DEFAULT  UND munmap
+    11: 08040de8     0 FUNC    GLOBAL DEFAULT  UND shm_open
+    12: 08040e04     0 FUNC    GLOBAL DEFAULT  UND dspipc_free
+    13: 08040e20     0 FUNC    GLOBAL DEFAULT  UND usleep
+    14: 08040e3c     0 FUNC    GLOBAL DEFAULT  UND getpid
+    15: 08040e58     0 FUNC    GLOBAL DEFAULT  UND dspipc_drain
+    16: 08040e74     0 FUNC    GLOBAL DEFAULT  UND memcpy
+    17: 08040e90     0 FUNC    GLOBAL DEFAULT  UND pthread_equal
+    18: 08040eac     0 FUNC    GLOBAL DEFAULT  UND vsnprintf
+    19: 08040ec8     0 FUNC    GLOBAL DEFAULT  UND strtoul
+    20: 08040ee4     0 FUNC    GLOBAL DEFAULT  UND dspipc_closechannel
+    21: 08040f00     0 FUNC    GLOBAL DEFAULT  UND ftruncate
+    22: 08040f1c     0 FUNC    GLOBAL DEFAULT  UND mmap
+    23: 08040f38     0 FUNC    GLOBAL DEFAULT  UND dspipc_create
+    24: 08040f54     0 FUNC    GLOBAL DEFAULT  UND strtol
+    25: 08040f70     0 FUNC    GLOBAL DEFAULT  UND pthread_getschedparam
+    26: 08040f8c     0 FUNC    GLOBAL DEFAULT  UND nanosleep
+    27: 08040fa8     0 FUNC    GLOBAL DEFAULT  UND write
+    28: 08040fc4     0 FUNC    GLOBAL DEFAULT  UND pthread_cond_broadcast
+    29: 08040fe0     0 FUNC    GLOBAL DEFAULT  UND pthread_attr_setinheritsched
+    30: 08040ffc     0 FUNC    GLOBAL DEFAULT  UND pthread_setschedparam
+    31: 08041018     0 FUNC    GLOBAL DEFAULT  UND __get_errno_ptr
+    32: 08041034     0 FUNC    GLOBAL DEFAULT  UND strstr
+    33: 08041050     0 FUNC    GLOBAL DEFAULT  UND signal
+    34: 0804106c     0 FUNC    GLOBAL DEFAULT  UND strncmp
+    35: 08041088     0 FUNC    GLOBAL DEFAULT  UND mmap_device_memory
+    36: 080410a4     0 FUNC    GLOBAL DEFAULT  UND sscanf
+    37: 080410c0     0 FUNC    GLOBAL DEFAULT  UND sigaction
+    38: 080410dc     0 FUNC    GLOBAL DEFAULT  UND _init_libc
+    39: 080410f8     0 FUNC    GLOBAL DEFAULT  UND fopen
+    40: 08041114     0 FUNC    GLOBAL DEFAULT  UND memset
+    41: 080413b8 11676 FUNC    GLOBAL DEFAULT    7 main
+    42: 08041130     0 FUNC    GLOBAL DEFAULT  UND dspipc_destroy
+    43: 0804114c     0 FUNC    GLOBAL DEFAULT  UND fclose
+    44: 08041168     0 FUNC    GLOBAL DEFAULT  UND getppid
+    45: 08041184     0 FUNC    GLOBAL DEFAULT  UND strcmp
+    46: 080411a0     0 FUNC    GLOBAL DEFAULT  UND pthread_mutex_unlock
+    47: 080411bc     0 FUNC    GLOBAL DEFAULT  UND dspipc_alloc
+    48: 080411d8     0 FUNC    GLOBAL DEFAULT  UND atexit
+    49: 080411f4     0 FUNC    GLOBAL DEFAULT  UND strcspn
+    50: 08041210     0 FUNC    GLOBAL DEFAULT  UND pthread_self
+    51: 0804122c     0 FUNC    GLOBAL DEFAULT  UND access
+    52: 08041248     0 FUNC    GLOBAL DEFAULT  UND pthread_mutex_lock
+    53: 08041264     0 FUNC    GLOBAL DEFAULT  UND exit
+    54: 08041280     0 FUNC    GLOBAL DEFAULT  UND ClockId
+    55: 0804129c     0 FUNC    GLOBAL DEFAULT  UND dspipc_sendmessage
+    56: 080412b8     0 FUNC    GLOBAL DEFAULT  UND fileno
+    57: 080412d4     0 FUNC    GLOBAL DEFAULT  UND pthread_attr_setschedpolicy
+    58: 080412f0     0 FUNC    GLOBAL DEFAULT  UND _exit
+    59: 0804130c     0 FUNC    GLOBAL DEFAULT  UND strlen
+    60: 08041328     0 FUNC    GLOBAL DEFAULT  UND strchr
+    61: 08041344     0 FUNC    GLOBAL DEFAULT  UND pthread_attr_setschedparam
+    62: 08041360     0 FUNC    GLOBAL DEFAULT  UND dspipc_opencommandchannel_prio
+    63: 0804137c     0 FUNC    GLOBAL DEFAULT  UND pthread_cond_timedwait
+    64: 08041398     0 FUNC    GLOBAL DEFAULT  UND close

@@ -1,0 +1,11 @@
+TEST video
+Video: 13/13 passed
+TEST usb
+USB: 14/14 passed
+TEST counter
+After competing sample, 100 sent, 2 dropped: 98 (expected 98)
+Lock acquisitions for submit + drop accounting: 1
+Session, repeated counter, 16-bit wrap, inactive stream: PASS
+TEST pcm
+FIFO comparison passed: 1280 cases
+OK

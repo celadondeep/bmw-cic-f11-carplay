@@ -1,0 +1,126 @@
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Renesas / SuperH SH
+  Version:                           0x1
+  Entry point address:               0x8041798
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          11984 (bytes into file)
+  Flags:                             0x9, sh4
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         5
+  Size of section headers:           40 (bytes)
+  Number of section headers:         14
+  Section header string table index: 13
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  PHDR           0x000034 0x08040034 0x08040034 0x000a0 0x000a0 R   0x4
+  INTERP         0x0000d4 0x080400d4 0x080400d4 0x00014 0x00014 R   0x1
+      [Requesting program interpreter: /usr/lib/ldqnx.so.2]
+  LOAD           0x000000 0x08040000 0x08040000 0x02d2c 0x02d2c R E 0x1000
+  LOAD           0x002d2c 0x08043d2c 0x08043d2c 0x00124 0x5e128 RW  0x1000
+  DYNAMIC        0x002d2c 0x08043d2c 0x08043d2c 0x00098 0x00098 RW  0x4
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     
+   01     .interp 
+   02     .interp .hash .dynsym .dynstr .rela.plt .plt .text .rodata 
+   03     .dynamic .got .bss 
+   04     .dynamic 
+
+Dynamic section at offset 0x2d2c contains 14 entries:
+  Tag        Type                         Name/Value
+ 0x00000001 (NEEDED)                     Shared library: [libc.so.2]
+ 0x00000004 (HASH)                       0x80400e8
+ 0x00000005 (STRTAB)                     0x80403dc
+ 0x00000006 (SYMTAB)                     0x80401bc
+ 0x0000000a (STRSZ)                      263 (bytes)
+ 0x0000000b (SYMENT)                     16 (bytes)
+ 0x00000015 (DEBUG)                      0x0
+ 0x00000003 (PLTGOT)                     0x8043dc4
+ 0x00000002 (PLTRELSZ)                   384 (bytes)
+ 0x00000014 (PLTREL)                     RELA
+ 0x00000017 (JMPREL)                     0x80404e4
+ 0x00000018 (BIND_NOW)                   
+ 0x6ffffffb (FLAGS_1)                    Flags: NOW
+ 0x00000000 (NULL)                       0x0
+
+Relocation section '.rela.plt' at offset 0x4e4 contains 32 entries:
+ Offset     Info    Type                Sym. Value  Symbol's Name + Addend
+08043dd0  000001a4 R_SH_JMP_SLOT          08040680   clock_gettime + 0
+08043dd4  000002a4 R_SH_JMP_SLOT          0804069c   printf + 0
+08043dd8  000003a4 R_SH_JMP_SLOT          080406b8   memcpy + 0
+08043ddc  000004a4 R_SH_JMP_SLOT          080406d4   setvbuf + 0
+08043de0  000005a4 R_SH_JMP_SLOT          080406f0   readdir + 0
+08043de4  000006a4 R_SH_JMP_SLOT          0804070c   fflush + 0
+08043de8  000007a4 R_SH_JMP_SLOT          08040728   lseek + 0
+08043dec  000008a4 R_SH_JMP_SLOT          08040744   strrchr + 0
+08043df0  000009a4 R_SH_JMP_SLOT          08040760   nanosleep + 0
+08043df4  00000aa4 R_SH_JMP_SLOT          0804077c   write + 0
+08043df8  00000ba4 R_SH_JMP_SLOT          08040798   fprintf + 0
+08043dfc  00000ca4 R_SH_JMP_SLOT          080407b4   pthread_setschedparam + 0
+08043e00  00000da4 R_SH_JMP_SLOT          080407d0   __get_errno_ptr + 0
+08043e04  00000ea4 R_SH_JMP_SLOT          080407ec   devctl + 0
+08043e08  00000fa4 R_SH_JMP_SLOT          08040808   read + 0
+08043e0c  000010a4 R_SH_JMP_SLOT          08040824   unlink + 0
+08043e10  000011a4 R_SH_JMP_SLOT          08040840   memcmp + 0
+08043e14  000012a4 R_SH_JMP_SLOT          0804085c   _init_libc + 0
+08043e18  000013a4 R_SH_JMP_SLOT          08040878   fopen + 0
+08043e1c  000014a4 R_SH_JMP_SLOT          08040894   memset + 0
+08043e20  000016a4 R_SH_JMP_SLOT          080408b0   opendir + 0
+08043e24  000017a4 R_SH_JMP_SLOT          080408cc   strcmp + 0
+08043e28  000018a4 R_SH_JMP_SLOT          080408e8   sprintf + 0
+08043e2c  000019a4 R_SH_JMP_SLOT          08040904   atexit + 0
+08043e30  00001aa4 R_SH_JMP_SLOT          08040920   pthread_self + 0
+08043e34  00001ba4 R_SH_JMP_SLOT          0804093c   access + 0
+08043e38  00001ca4 R_SH_JMP_SLOT          08040958   exit + 0
+08043e3c  00001da4 R_SH_JMP_SLOT          08040974   atoi + 0
+08043e40  00001ea4 R_SH_JMP_SLOT          08040990   strlen + 0
+08043e44  00001fa4 R_SH_JMP_SLOT          080409ac   open + 0
+08043e48  000020a4 R_SH_JMP_SLOT          080409c8   closedir + 0
+08043e4c  000021a4 R_SH_JMP_SLOT          080409e4   close + 0
+
+Symbol table '.dynsym' contains 34 entries:
+   Num:    Value  Size Type    Bind   Vis      Ndx Name
+     0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 08040680     0 FUNC    GLOBAL DEFAULT  UND clock_gettime
+     2: 0804069c     0 FUNC    GLOBAL DEFAULT  UND printf
+     3: 080406b8     0 FUNC    GLOBAL DEFAULT  UND memcpy
+     4: 080406d4     0 FUNC    GLOBAL DEFAULT  UND setvbuf
+     5: 080406f0     0 FUNC    GLOBAL DEFAULT  UND readdir
+     6: 0804070c     0 FUNC    GLOBAL DEFAULT  UND fflush
+     7: 08040728     0 FUNC    GLOBAL DEFAULT  UND lseek
+     8: 08040744     0 FUNC    GLOBAL DEFAULT  UND strrchr
+     9: 08040760     0 FUNC    GLOBAL DEFAULT  UND nanosleep
+    10: 0804077c     0 FUNC    GLOBAL DEFAULT  UND write
+    11: 08040798     0 FUNC    GLOBAL DEFAULT  UND fprintf
+    12: 080407b4     0 FUNC    GLOBAL DEFAULT  UND pthread_setschedparam
+    13: 080407d0     0 FUNC    GLOBAL DEFAULT  UND __get_errno_ptr
+    14: 080407ec     0 FUNC    GLOBAL DEFAULT  UND devctl
+    15: 08040808     0 FUNC    GLOBAL DEFAULT  UND read
+    16: 08040824     0 FUNC    GLOBAL DEFAULT  UND unlink
+    17: 08040840     0 FUNC    GLOBAL DEFAULT  UND memcmp
+    18: 0804085c     0 FUNC    GLOBAL DEFAULT  UND _init_libc
+    19: 08040878     0 FUNC    GLOBAL DEFAULT  UND fopen
+    20: 08040894     0 FUNC    GLOBAL DEFAULT  UND memset
+    21: 08040a00  3480 FUNC    GLOBAL DEFAULT    7 main
+    22: 080408b0     0 FUNC    GLOBAL DEFAULT  UND opendir
+    23: 080408cc     0 FUNC    GLOBAL DEFAULT  UND strcmp
+    24: 080408e8     0 FUNC    GLOBAL DEFAULT  UND sprintf
+    25: 08040904     0 FUNC    GLOBAL DEFAULT  UND atexit
+    26: 08040920     0 FUNC    GLOBAL DEFAULT  UND pthread_self
+    27: 0804093c     0 FUNC    GLOBAL DEFAULT  UND access
+    28: 08040958     0 FUNC    GLOBAL DEFAULT  UND exit
+    29: 08040974     0 FUNC    GLOBAL DEFAULT  UND atoi
+    30: 08040990     0 FUNC    GLOBAL DEFAULT  UND strlen
+    31: 080409ac     0 FUNC    GLOBAL DEFAULT  UND open
+    32: 080409c8     0 FUNC    GLOBAL DEFAULT  UND closedir
+    33: 080409e4     0 FUNC    GLOBAL DEFAULT  UND close
